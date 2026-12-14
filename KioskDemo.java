@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Random;
 import java.util.Scanner;
 
 public class KioskDemo {
@@ -21,6 +22,8 @@ public class KioskDemo {
             new VideoGame("L.A. Noire", "Mystery", 27),
             new VideoGame("Hogwarts Legacy", "Fantasy", 49)
             };
+
+            randomizeBookAvailability(masterCatalog);
 
             RecommendationEngine engine = new RecommendationEngine();
             Customer patron = new Customer("Jordan", 10);
@@ -50,6 +53,15 @@ public class KioskDemo {
         }
     }
 
+    private static void randomizeBookAvailability(LibraryItem[] catalog) {
+        Random random = new Random();
+        for (LibraryItem item : catalog) {
+            if (item instanceof Book && random.nextBoolean()) {
+                item.checkOut();
+            }
+        }
+    }
+
     private static void printCatalog(LibraryItem[] catalog) {
         System.out.println("\n--- Catalog ---");
         for (int i = 0; i < catalog.length; i++) {
@@ -67,7 +79,7 @@ public class KioskDemo {
 
         LibraryItem item = catalog[selection - 1];
         if (patron.checkOutItem(item)) {
-            System.out.println("Checked out: " + item.getTitle());
+            System.out.println("Checked out: " + item.getTitle() + ". Due date: " + item.getDueDate());
         } else {
             System.out.println("That item is already checked out.");
         }
@@ -99,11 +111,12 @@ public class KioskDemo {
 
     private static int readChoice(Scanner scanner, String prompt, int minimum, int maximum) {
         while (true) {
+            System.out.print(prompt);
+            System.out.flush();
             if (!scanner.hasNextLine()) {
                 return -1;
             }
 
-            System.out.print(prompt);
             String input = scanner.nextLine().trim();
             try {
                 int choice = Integer.parseInt(input);
