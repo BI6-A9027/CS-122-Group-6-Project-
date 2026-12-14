@@ -6,6 +6,7 @@ public class LibraryItem {
     private int borrowCount;
     private boolean isCheckedOut;
     private LocalDate dueDate;
+    private LocalDate availabilityDate;
 
     public LibraryItem(String title, String genre, int borrowCount) {
         this.title = title;
@@ -16,16 +17,30 @@ public class LibraryItem {
 
     public void checkOut() {
         if (!isCheckedOut) {
-            int loanPeriodDays = borrowCount >= 50 ? 7 : 14;
+            int loanPeriodDays = getLoanPeriodDays();
             isCheckedOut = true;
             borrowCount++;
             dueDate = LocalDate.now().plusDays(loanPeriodDays);
+            availabilityDate = null;
+        }
+    }
+
+    void markUnavailable() {
+        if (!isCheckedOut) {
+            availabilityDate = LocalDate.now().plusDays(getLoanPeriodDays());
+            isCheckedOut = true;
+            borrowCount++;
         }
     }
 
     public void returnItem() {
         isCheckedOut = false;
         dueDate = null;
+        availabilityDate = null;
+    }
+
+    private int getLoanPeriodDays() {
+        return borrowCount >= 50 ? 7 : 14;
     }
 
     public String getTitle() { return title; }
@@ -37,7 +52,9 @@ public class LibraryItem {
     @Override
     public String toString() {
         String status = isCheckedOut ? "Checked Out" : "Available";
-        String due = isCheckedOut ? " | Due " + dueDate : "";
-        return title + " [" + genre + "] (" + status + due + " | Borrowed " + borrowCount + " times)";
+        String dateInfo = dueDate != null
+                ? " | Due " + dueDate
+                : availabilityDate != null ? " | Available on " + availabilityDate : "";
+        return title + " [" + genre + "] (" + status + dateInfo + " | Borrowed " + borrowCount + " times)";
     }
 }

@@ -3,7 +3,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Scanner;
+import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 public class RecommendationEngine {
 
@@ -18,39 +20,58 @@ public class RecommendationEngine {
         System.out.println("\nWelcome back, " + getName(customer) + "! How would you like your recommendations?");
         System.out.println("1. Based on my borrowing history");
         System.out.println("2. Popular items in genres I've never tried");
-        System.out.print("Enter choice (1 or 2): ");
+        System.out.println("3. Choose a genre and media type");
 
-        int choice = scanner.nextInt();
-        scanner.nextLine(); // clear newline
-
+        int choice = readIntegerChoice(scanner, "Enter choice (1-3): ", 1, 3);
         switch (choice) {
             case 1 -> recommendFromHistory(customer, catalog);
             case 2 -> recommendUnexploredPopular(customer, catalog);
-            default -> System.out.println("Invalid selection.");
+            case 3 -> recommendByGenreAndType(catalog, scanner);
+            default -> { }
         }
     }
 
     // 1. First-Time Customer Survey
     private void handleFirstTimeCustomer(LibraryItem[] catalog, Scanner scanner) {
         System.out.println("\nWelcome! Since this is your first visit, let's find something you'll enjoy.");
-        System.out.print("What genre do you like? (e.g., Sci-Fi, Fantasy, Mystery, Action): ");
-        String preferredGenre = scanner.nextLine().trim();
+        recommendByGenreAndType(catalog, scanner);
+    }
 
-        System.out.print("Do you prefer a Book, DVD, or Video Game? (or press Enter for any): ");
-        String preferredType = scanner.nextLine().trim().toLowerCase();
+    private void recommendByGenreAndType(LibraryItem[] catalog, Scanner scanner) {
+        Set<String> genres = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        Set<String> mediaTypes = new TreeSet<>(String.CASE_INSENSITIVE_ORDER);
+        for (LibraryItem item : catalog) {
+            if (item != null) {
+                genres.add(item.getGenre());
+                mediaTypes.add(getMediaTypeName(item));
+            }
+        }
 
-        System.out.println("\n--- Recommended for Your First Checkout ---");
+        if (genres.isEmpty() || mediaTypes.isEmpty()) {
+            System.out.println("No genres or media types are available in the catalog.");
+            return;
+        }
+
+        System.out.println("Available genres: " + String.join(", ", genres));
+        String preferredGenre = readValidatedOption(scanner, "Choose a genre: ", "genre", genres);
+        if (preferredGenre == null) {
+            return;
+        }
+
+        System.out.println("Available media types: " + String.join(", ", mediaTypes));
+        String preferredType = readValidatedOption(scanner, "Choose a media type: ", "media type", mediaTypes);
+        if (preferredType == null) {
+            return;
+        }
+
+        System.out.println("\n--- Recommendations for " + preferredGenre + " " + preferredType + " ---");
         boolean found = false;
 
         for (LibraryItem item : catalog) {
             if (item == null || item.isCheckedOut()) continue;
 
             boolean genreMatch = item.getGenre().equalsIgnoreCase(preferredGenre);
-            String itemType = item.getClass().getSimpleName();
-            boolean typeMatch = preferredType.isEmpty()
-                    || (preferredType.contains("book") && itemType.equalsIgnoreCase("Book"))
-                    || (preferredType.contains("dvd") && itemType.equalsIgnoreCase("DVD"))
-                    || (preferredType.contains("game") && itemType.equalsIgnoreCase("VideoGame"));
+            boolean typeMatch = getMediaTypeName(item).equalsIgnoreCase(preferredType);
 
             if (genreMatch && typeMatch) {
                 System.out.println("- " + item);
@@ -59,10 +80,56 @@ public class RecommendationEngine {
         }
 
         if (!found) {
-            System.out.println("No exact matches available right now. Check out our most popular item instead:");
-            LibraryItem topPick = getMostPopular(catalog);
-            if (topPick != null) System.out.println("- " + topPick);
+            System.out.println("No available " + preferredGenre + " " + preferredType + " items right now.");
         }
+    }
+
+    private String readValidatedOption(Scanner scanner, String prompt, String optionType, Set<String> options) {
+        while (true) {
+            System.out.print(prompt);
+            System.out.flush();
+            if (!scanner.hasNextLine()) {
+                return null;
+            }
+
+            String input = scanner.nextLine().trim();
+            for (String option : options) {
+                if (option.equalsIgnoreCase(input)) {
+                    return option;
+                }
+            }
+
+            System.out.println("Invalid " + optionType + ". Choose one of: " + String.join(", ", options) + ".");
+        }
+    }
+
+    private int readIntegerChoice(Scanner scanner, String prompt, int minimum, int maximum) {
+        while (true) {
+            System.out.print(prompt);
+            System.out.flush();
+            if (!scanner.hasNextLine()) {
+                return -1;
+            }
+
+            String input = scanner.nextLine().trim();
+            try {
+                int choice = Integer.parseInt(input);
+                if (choice >= minimum && choice <= maximum) {
+                    return choice;
+                }
+            } catch (NumberFormatException ignored) {
+            }
+
+            System.out.println("Invalid selection. Enter a number from " + minimum + " to " + maximum + ".");
+        }
+    }
+
+    private String getMediaTypeName(LibraryItem item) {
+        return switch (item.getClass().getSimpleName()) {
+            case "DVDMovie" -> "DVD";
+            case "VideoGame" -> "Video Game";
+            default -> item.getClass().getSimpleName();
+        };
     }
 
     // 2. Recommend Based on Customer's Past History
@@ -158,16 +225,4 @@ public class RecommendationEngine {
         }
     }
 
-    // Helper: Find overall most popular available item
-    private LibraryItem getMostPopular(LibraryItem[] catalog) {
-        LibraryItem top = null;
-        for (LibraryItem item : catalog) {
-            if (item != null && !item.isCheckedOut()) {
-                if (top == null || item.getBorrowCount() > top.getBorrowCount()) {
-                    top = item;
-                }
-            }
-        }
-        return top;
-    }
 }

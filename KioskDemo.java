@@ -1,4 +1,7 @@
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.OptionalInt;
 import java.util.Random;
 import java.util.Scanner;
 
@@ -20,7 +23,17 @@ public class KioskDemo {
             new VideoGame("Spider-Man 2", "Action", 51),
             new VideoGame("Mass Effect Legendary Edition", "Sci-Fi", 43),
             new VideoGame("L.A. Noire", "Mystery", 27),
-            new VideoGame("Hogwarts Legacy", "Fantasy", 49)
+            new VideoGame("Hogwarts Legacy", "Fantasy", 49),
+            new Book("The Bourne Identity", "Action", 48),
+            new Book("The Three Musketeers", "Action", 44),
+            new Book("A Wizard of Earthsea", "Fantasy", 36),
+            new DVDMovie("Mission: Impossible - Fallout", "Action", 52),
+            new DVDMovie("Interstellar", "Sci-Fi", 60),
+            new DVDMovie("The Princess Bride", "Fantasy", 41),
+            new DVDMovie("The Girl with the Dragon Tattoo", "Mystery", 46),
+            new VideoGame("Uncharted 4", "Action", 50),
+            new VideoGame("Halo Infinite", "Sci-Fi", 55),
+            new VideoGame("Return of the Obra Dinn", "Mystery", 32)
             };
 
             randomizeBookAvailability(masterCatalog);
@@ -57,7 +70,7 @@ public class KioskDemo {
         Random random = new Random();
         for (LibraryItem item : catalog) {
             if (item instanceof Book && random.nextBoolean()) {
-                item.checkOut();
+                item.markUnavailable();
             }
         }
     }
@@ -104,8 +117,13 @@ public class KioskDemo {
         }
 
         LibraryItem item = checkedOutItems.get(selection - 1);
-        if (patron.returnItem(item)) {
+        OptionalInt lateFee = patron.returnItem(item);
+        if (lateFee.isPresent()) {
             System.out.println("Returned: " + item.getTitle());
+            if (lateFee.getAsInt() > 0) {
+                System.out.println("Late fee charged: $" + lateFee.getAsInt()
+                        + ". Remaining budget: $" + patron.getBudget());
+            }
         }
     }
 
@@ -146,8 +164,9 @@ public class KioskDemo {
 }
 
 class Customer {
+    private static final int LATE_FEE_PER_DAY = 2;
     private final String name;
-    private final int budget;
+    private int budget;
     private final ArrayList<LibraryItem> history = new ArrayList<>();
     private final ArrayList<LibraryItem> checkedOutItems = new ArrayList<>();
 
@@ -156,7 +175,7 @@ class Customer {
         this.budget = budget;
     }
 
-    String getName() {
+    public String getName() {
         return name;
     }
 
@@ -195,12 +214,30 @@ class Customer {
         return checkedOutItems;
     }
 
-    public boolean returnItem(LibraryItem item) {
-        if (item == null || !checkedOutItems.remove(item)) {
-            return false;
+    public OptionalInt returnItem(LibraryItem item) {
+        if (item == null || !checkedOutItems.contains(item)) {
+            return OptionalInt.empty();
         }
 
+        int lateFee = calculateLateFee(item);
+        int updatedBudget = Math.subtractExact(budget, lateFee);
+        checkedOutItems.remove(item);
+        budget = updatedBudget;
         item.returnItem();
-        return true;
+        return OptionalInt.of(lateFee);
+    }
+
+    private int calculateLateFee(LibraryItem item) {
+        LocalDate dueDate = item.getDueDate();
+        if (dueDate == null) {
+            return 0;
+        }
+
+        long overdueDays = ChronoUnit.DAYS.between(dueDate, LocalDate.now());
+        if (overdueDays <= 0) {
+            return 0;
+        }
+
+        return Math.toIntExact(overdueDays * LATE_FEE_PER_DAY);
     }
 }
