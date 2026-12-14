@@ -60,7 +60,7 @@ class Customer {
         return name;
     }
 
-    int getBudget() {
+    public int getBudget() {
         return budget;
     }
 
@@ -69,6 +69,6 @@ class Customer {
     }
 
     void addToHistory(LibraryItem item) {
-        history.add(item);
+        getHistory().add(item);
     }
 }
