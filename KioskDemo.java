@@ -42,7 +42,6 @@ public class KioskDemo {
         }
     }
 
-    // Local fallback used when RecommendationEngine is not supplied by another source file.
     private static class RecommendationEngine {
         void runRecommendations(Customer patron, LibraryItem[] catalog, Scanner scanner) {
             System.out.println("Recommendations for " + patron.getName() + ":");
@@ -56,7 +55,6 @@ public class KioskDemo {
     }
 }
 
-// Local fallback for the customer model when it is not supplied by another source file.
 class Customer {
     private final String name;
     private final int budget;
