@@ -1,4 +1,9 @@
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.TreeMap;
 
 public class RecommendationEngine {
 
@@ -86,23 +91,28 @@ public class RecommendationEngine {
     // 3. Recommend Popular Items in Genres They Have NEVER Picked
     private void recommendUnexploredPopular(Object customer, LibraryItem[] catalog) {
         System.out.println("\n--- Trending in Genres You Haven't Tried Yet ---");
-        LibraryItem bestUnexplored = null;
+        Map<String, List<LibraryItem>> itemsByGenre = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
         for (LibraryItem item : catalog) {
             if (item == null || item.isCheckedOut()) continue;
 
             // Check if the customer has EVER borrowed any item with this genre
             if (!hasTriedGenre(customer, item.getGenre())) {
-                if (bestUnexplored == null || item.getBorrowCount() > bestUnexplored.getBorrowCount()) {
-                    bestUnexplored = item;
-                }
+                itemsByGenre.computeIfAbsent(item.getGenre(), genre -> new ArrayList<>()).add(item);
             }
         }
 
-        if (bestUnexplored != null) {
-            System.out.println("Top Pick in a New Genre (" + bestUnexplored.getGenre() + "): " + bestUnexplored);
-        } else {
+        if (itemsByGenre.isEmpty()) {
             System.out.println("You've already explored every genre in our catalog!");
+            return;
+        }
+
+        for (Map.Entry<String, List<LibraryItem>> entry : itemsByGenre.entrySet()) {
+            System.out.println("\nTrending in " + entry.getKey() + ":");
+            entry.getValue().sort(Comparator.comparingInt(LibraryItem::getBorrowCount).reversed());
+            for (LibraryItem item : entry.getValue()) {
+                System.out.println("- " + item);
+            }
         }
     }
 
