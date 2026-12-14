@@ -9,10 +9,19 @@ public class KioskDemo {
         LibraryItem[] masterCatalog = {
             new Book("Dune", "Sci-Fi", 42),
             new Book("Project Hail Mary", "Sci-Fi", 35),
-            new DVDMovie("The Dark Knight", "Action", 58),
-            new VideoGame("The Witcher 3", "Fantasy", 64),
             new Book("The Hound of the Baskervilles", "Mystery", 29),
-            new VideoGame("Spider-Man 2", "Action", 51)
+            new Book("The Hobbit", "Fantasy", 38),
+            new Book("The Martian", "Sci-Fi", 33),
+            new Book("Murder on the Orient Express", "Mystery", 31),
+            new DVDMovie("The Dark Knight", "Action", 58),
+            new DVDMovie("Jurassic Park", "Sci-Fi", 47),
+            new DVDMovie("The Lord of the Rings: The Fellowship of the Ring", "Fantasy", 45),
+            new DVDMovie("Knives Out", "Mystery", 39),
+            new VideoGame("The Witcher 3", "Fantasy", 64),
+            new VideoGame("Spider-Man 2", "Action", 51),
+            new VideoGame("Mass Effect Legendary Edition", "Sci-Fi", 43),
+            new VideoGame("L.A. Noire", "Mystery", 27),
+            new VideoGame("Hogwarts Legacy", "Fantasy", 49)
         };
 
         RecommendationEngine engine = new RecommendationEngine();
