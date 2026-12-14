@@ -3,10 +3,8 @@ import java.util.Scanner;
 
 public class KioskDemo {
     public static void main(String[] args) {
-        Scanner scanner = new Scanner(System.in);
-
-        // Master catalog array
-        LibraryItem[] masterCatalog = {
+        try (Scanner scanner = new Scanner(System.in)) {
+            LibraryItem[] masterCatalog = {
             new Book("Dune", "Sci-Fi", 42),
             new Book("Project Hail Mary", "Sci-Fi", 35),
             new Book("The Hound of the Baskervilles", "Mystery", 29),
@@ -22,35 +20,34 @@ public class KioskDemo {
             new VideoGame("Mass Effect Legendary Edition", "Sci-Fi", 43),
             new VideoGame("L.A. Noire", "Mystery", 27),
             new VideoGame("Hogwarts Legacy", "Fantasy", 49)
-        };
+            };
 
-        RecommendationEngine engine = new RecommendationEngine();
-        Customer patron = new Customer("Jordan", 10);
+            RecommendationEngine engine = new RecommendationEngine();
+            Customer patron = new Customer("Jordan", 10);
 
-        while (true) {
-            System.out.println("\n--- Library Kiosk ---");
-            System.out.println("1. Get recommendations");
-            System.out.println("2. View catalog");
-            System.out.println("3. Check out an item");
-            System.out.println("4. Return an item");
-            System.out.println("5. Exit");
+            while (true) {
+                System.out.println("\n--- Library Kiosk ---");
+                System.out.println("1. Get recommendations");
+                System.out.println("2. View catalog");
+                System.out.println("3. Check out an item");
+                System.out.println("4. Return an item");
+                System.out.println("5. Exit");
 
-            int choice = readChoice(scanner, "Choose an option (1-5): ", 1, 5);
-            if (choice == -1 || choice == 5) {
-                System.out.println("Goodbye!");
-                break;
-            }
+                int choice = readChoice(scanner, "Choose an option (1-5): ", 1, 5);
+                if (choice == -1 || choice == 5) {
+                    System.out.println("Goodbye!");
+                    break;
+                }
 
-            switch (choice) {
-                case 1 -> engine.runRecommendations(patron, masterCatalog, scanner);
-                case 2 -> printCatalog(masterCatalog);
-                case 3 -> checkOutItem(patron, masterCatalog, scanner);
-                case 4 -> returnItem(patron, scanner);
-                default -> throw new IllegalStateException("Unexpected menu choice: " + choice);
+                switch (choice) {
+                    case 1 -> engine.runRecommendations(patron, masterCatalog, scanner);
+                    case 2 -> printCatalog(masterCatalog);
+                    case 3 -> checkOutItem(patron, masterCatalog, scanner);
+                    case 4 -> returnItem(patron, scanner);
+                    default -> throw new IllegalStateException("Unexpected menu choice: " + choice);
+                }
             }
         }
-
-        scanner.close();
     }
 
     private static void printCatalog(LibraryItem[] catalog) {
@@ -132,9 +129,9 @@ public class KioskDemo {
             super(title, genre, popularity);
         }
     }
+
 }
 
-// Local fallback for the customer model when it is not supplied by another source file.
 class Customer {
     private final String name;
     private final int budget;
