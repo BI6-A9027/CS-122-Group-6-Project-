@@ -148,19 +148,12 @@ public class KioskDemo {
         }
     }
 
-    // Local fallbacks for item types when they are not supplied by another source file.
+    // Local fallback for books when they are not supplied by another source file.
     private static class Book extends LibraryItem {
         Book(String title, String genre, int popularity) {
             super(title, genre, popularity);
         }
     }
-
-    private static class DVDMovie extends LibraryItem {
-        DVDMovie(String title, String genre, int popularity) {
-            super(title, genre, popularity);
-        }
-    }
-
 }
 
 class Customer {
